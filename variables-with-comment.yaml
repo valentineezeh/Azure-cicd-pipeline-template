@@ -1,0 +1,265 @@
+# azure-pipelines/variables.yml
+# This file defines all variables and configurations for the Azure DevOps pipeline.
+# It's structured to separate configuration from pipeline logic for better maintainability.
+
+variables:
+  # ============================================
+  # SECTION: Application Configuration
+  # ============================================
+
+  # Application name used throughout the pipeline for naming resources
+  app.name: 'frontend-app'
+
+  # Version number automatically set to the Azure DevOps build number
+  app.version: '0.0.1'
+
+  # Node.js version to use for building and testing the application
+  node.version: '18.x'
+
+  # NPM version to use for package management
+  npm.version: '9.x'
+
+  # ============================================
+  # SECTION: Docker Configuration
+  # ============================================
+
+  # Azure Container Registry (ACR) endpoint where Docker images will be stored
+  docker.registry: 'acrInstance.azurecr.io'
+
+  # Name for the Docker image, derived from the application name
+  docker.imageName: '$(app.name)'
+
+  # Base Docker image for the build stage (small Alpine Linux with Node.js 18)
+  docker.baseImage: 'node:18-alpine'
+
+  # Base Docker image for the runtime stage (lightweight Nginx web server)
+  docker.nginxImage: 'nginx:alpine'
+
+  # Flag indicating whether to use multi-stage Docker builds for smaller images
+  docker.multiStage: true
+
+  # ============================================
+  # SECTION: Build Configuration
+  # ============================================
+
+  # Root directory where the source code is checked out by Azure DevOps
+  build.sourceDirectory: '$(Build.SourcesDirectory)'
+
+  # Naming pattern for build artifacts, includes unique build ID
+  build.artifactName: 'frontend-$(Build.BuildId)'
+
+  # Output folder where the built application files are placed
+  build.distFolder: 'dist'
+
+  # Build configuration mode (production optimizes for performance)
+  build.configuration: 'production'
+
+  # ============================================
+  # SECTION: Environment-Specific Configurations
+  # ============================================
+  # These configurations vary by deployment environment (dev, staging, prod)
+
+  environments:
+    # Development environment configuration (lowest risk, fastest deployment)
+    development:
+      # NPM script command to build for development environment
+      buildCommand: 'npm run build:dev'
+
+      # API endpoint URL for development environment
+      apiUrl: 'https://dev-api.contoso.com'
+
+      # Public URL where the development application is accessible
+      publicUrl: 'https://dev.contoso.com'
+
+      # Kubernetes namespace in AKS for development deployments
+      aksNamespace: 'dev'
+
+      # Number of application replicas (pods) to run in Kubernetes
+      replicaCount: '1'
+
+      # Node.js environment variable value for development
+      nodeEnv: 'development'
+
+      # Azure Resource Group containing development resources
+      resourceGroup: 'rg-dev-frontend'
+
+      # Azure Container Registry name for development images
+      acrName: 'acrdevfrontend'
+
+    # Staging environment configuration (pre-production testing)
+    staging:
+      # NPM script command to build for staging environment
+      buildCommand: 'npm run build:staging'
+      
+      # API endpoint URL for staging environment
+      apiUrl: 'https://staging-api.contoso.com'
+      
+      # Public URL where the staging application is accessible
+      publicUrl: 'https://staging.contoso.com'
+      
+      # Kubernetes namespace in AKS for staging deployments
+      aksNamespace: 'staging'
+      
+      # Number of application replicas for staging (more than dev for load testing)
+      replicaCount: '2'
+      
+      # Node.js environment variable value for staging
+      nodeEnv: 'staging'
+      
+      # Azure Resource Group containing staging resources
+      resourceGroup: 'rg-staging-frontend'
+      
+      # Azure Container Registry name for staging images
+      acrName: 'acrstagingfrontend'
+      
+    # Production environment configuration (live customer-facing environment)
+    production:
+      # NPM script command to build for production environment (minified, optimized)
+      buildCommand: 'npm run build:prod'
+      
+      # API endpoint URL for production environment
+      apiUrl: 'https://api.contoso.com'
+      
+      # Public URL where the production application is accessible
+      publicUrl: 'https://contoso.com'
+      
+      # Kubernetes namespace in AKS for production deployments
+      aksNamespace: 'production'
+      
+      # Number of application replicas for production (highest for availability)
+      replicaCount: '3'
+      
+      # Node.js environment variable value for production
+      nodeEnv: 'production'
+      
+      # Azure Resource Group containing production resources
+      resourceGroup: 'rg-prod-frontend'
+      
+      # Azure Container Registry name for production images
+      acrName: 'acrprodfrontend'
+  
+  # ============================================
+  # SECTION: Testing Configuration
+  # ============================================
+  
+  # Command to run unit tests (tests individual functions/components)
+  testing.unitCommand: 'npm run test:unit'
+  
+  # Command to run integration tests (tests component interactions)
+  testing.integrationCommand: 'npm run test:integration'
+  
+  # Command to run end-to-end tests (tests complete user workflows)
+  testing.e2eCommand: 'npm run test:e2e'
+  
+  # Minimum code coverage percentage required (80% means 80% of code must be tested)
+  testing.coverageThreshold: '80'
+  
+  # ============================================
+  # SECTION: Security Configuration
+  # ============================================
+  
+  # NPM audit severity level that will fail the build ('high' vulnerabilities block deployment)
+  security.npmAuditLevel: 'high'
+  
+  # Flag to enable Trivy vulnerability scanning on Docker images
+  security.trivyEnabled: true
+  
+  # Flag to enable dependency checking for security vulnerabilities
+  security.dependencyCheck: true
+  
+  # ============================================
+  # SECTION: Performance Configuration
+  # ============================================
+  
+  # Flag to enable/disable Webpack bundle analyzer for checking bundle sizes
+  performance.bundleAnalyzer: false
+  
+  # Minimum Lighthouse performance score required (0-100 scale)
+  performance.lighthouseThreshold: '90'
+  
+  # ============================================
+  # SECTION: Feature Flags
+  # ============================================
+  # These flags control application features that can be toggled without code changes
+  
+  # Enable code splitting to load only necessary JavaScript for each page
+  features.codeSplitting: true
+  
+  # Enable/disable Server-Side Rendering (renders HTML on server for better SEO)
+  features.ssrEnabled: false
+  
+  # Enable/disable Progressive Web App features (offline support, installable)
+  features.pwaEnabled: true
+  
+  # Enable/disable Content Delivery Network for static assets
+  features.cdnEnabled: true
+  
+  # ============================================
+  # SECTION: CDN Configuration
+  # ============================================
+  
+  cdn:
+    # Name of the Azure CDN profile
+    profileName: 'cdn-frontend'
+    
+    # Name of the CDN endpoint within the profile
+    endpointName: 'frontend-endpoint'
+    
+    # Path within the storage/container where static files are located
+    originPath: '/$(build.distFolder)'
+    
+  # ============================================
+  # SECTION: AKS Configuration
+  # ============================================
+  # Azure Kubernetes Service configuration
+  
+  aks:
+    # Name of the AKS cluster where the application will be deployed
+    clusterName: 'aks-frontend-cluster'
+    
+    # Ingress controller class for routing external traffic (NGINX in this case)
+    ingressClass: 'nginx'
+    
+    # Type of Kubernetes service for exposing the application (LoadBalancer creates external IP)
+    serviceType: 'LoadBalancer'
+    
+  # ============================================
+  # SECTION: Monitoring Configuration
+  # ============================================
+  
+  monitoring:
+    # Flag to enable Azure Application Insights for application performance monitoring
+    appInsightsEnabled: true
+    
+    # Name of the Application Insights resource
+    appInsightsName: 'appi-frontend'
+    
+    # Flag to enable Azure Log Analytics for log aggregation and analysis
+    logAnalyticsEnabled: true
+    
+  # ============================================
+  # SECTION: Cache Configuration
+  # ============================================
+  # Cache key patterns to optimize build performance by reusing dependencies
+  
+  cache:
+    # Key for NPM cache: includes OS + package-lock.json hash (changes when dependencies change)
+    npmCacheKey: 'npm | "$(Agent.OS)" | $(Build.SourcesDirectory)/package-lock.json'
+    
+    # Key for Docker cache: includes OS only
+    dockerCacheKey: 'docker | "$(Agent.OS)"'
+    
+# ============================================
+# SECTION: Azure Service Connection References
+# ============================================
+# Names of service connections configured in Azure DevOps Project Settings
+
+serviceConnections:
+  # Name of the Azure subscription service connection for resource management
+  azureSubscription: 'Azure Frontend Subscription'
+  
+  # Name of the Docker Registry service connection for ACR authentication
+  acrConnection: 'Azure Container Registry Connection'
+  
+  # Name of the Kubernetes service connection for AKS cluster access
+  kubernetesConnection: 'AKS Kubernetes Connection'

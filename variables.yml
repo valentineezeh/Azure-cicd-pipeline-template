@@ -1,0 +1,102 @@
+# azure-pipelines/variables.yml
+variables:
+  # Application Configuration
+  app.name: 'frontend-app'
+  app.version: '$(Build.BuildNumber)'
+  node.version: '18.x'
+  npm.version: '9.x'
+  
+  # Docker Configuration
+  docker.registry: 'acrInstance.azurecr.io'
+  docker.imageName: '$(app.name)'
+  docker.baseImage: 'node:18-alpine'
+  docker.nginxImage: 'nginx:alpine'
+  docker.multiStage: true
+  
+  # Build Configuration
+  build.sourceDirectory: './src/index.ts'
+  build.artifactName: 'frontend-$(Build.BuildId)'
+  build.distFolder: 'dist'
+  build.configuration: 'production'
+  
+  # Environment-Specific Configurations
+  environments:
+    development:
+      buildCommand: 'npm run build:dev'
+      apiUrl: 'https://dev-api.contoso.com'
+      publicUrl: 'https://dev.contoso.com'
+      aksNamespace: 'dev'
+      replicaCount: '1'
+      nodeEnv: 'development'
+      resourceGroup: 'rg-dev-frontend'
+      acrName: 'acrdevfrontend'
+      
+    staging:
+      buildCommand: 'npm run build:staging'
+      apiUrl: 'https://staging-api.contoso.com'
+      publicUrl: 'https://staging.contoso.com'
+      aksNamespace: 'staging'
+      replicaCount: '2'
+      nodeEnv: 'staging'
+      resourceGroup: 'rg-staging-frontend'
+      acrName: 'acrstagingfrontend'
+      
+    production:
+      buildCommand: 'npm run build:prod'
+      apiUrl: 'https://api.contoso.com'
+      publicUrl: 'https://contoso.com'
+      aksNamespace: 'production'
+      replicaCount: '3'
+      nodeEnv: 'production'
+      resourceGroup: 'rg-prod-frontend'
+      acrName: 'acrprodfrontend'
+  
+  # Testing Configuration
+  testing.unitCommand: 'npm run test:unit'
+  testing.integrationCommand: 'npm run test:integration'
+  testing.e2eCommand: 'npm run test:e2e'
+  testing.coverageThreshold: '80'
+  
+  # Security Configuration
+  security.npmAuditLevel: 'high'
+  security.trivyEnabled: true
+  security.dependencyCheck: true
+  
+  # Performance Configuration
+  performance.bundleAnalyzer: false
+  performance.lighthouseThreshold: '90'
+  
+  # Feature Flags
+  features.codeSplitting: true
+  features.ssrEnabled: false
+  features.pwaEnabled: true
+  features.cdnEnabled: true
+  
+  # CDN Configuration
+  cdn:
+    profileName: 'cdn-frontend'
+    endpointName: 'frontend-endpoint'
+    originPath: '/$(build.distFolder)'
+    
+  # AKS Configuration
+  aks:
+    clusterName: 'aks-frontend-cluster'
+    ingressClass: 'nginx'
+    serviceType: 'LoadBalancer'
+    
+  # Monitoring Configuration
+  monitoring:
+    appInsightsEnabled: true
+    appInsightsName: 'appi-frontend'
+    logAnalyticsEnabled: true
+    
+  # Cache Configuration
+  cache:
+    npmCacheKey: 'npm | "$(Agent.OS)" | $(Build.SourcesDirectory)/package-lock.json'
+    dockerCacheKey: 'docker | "$(Agent.OS)"'
+    
+# Azure Service Connection References
+serviceConnections:
+  azureSubscription: 'Azure Frontend Subscription'
+  acrConnection: 'Azure Container Registry Connection'
+  kubernetesConnection: 'AKS Kubernetes Connection'
